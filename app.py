@@ -29,49 +29,59 @@ st.set_page_config(
 # ==============================================================
 # 2. CUSTOM DESIGN
 # ==============================================================
-
 st.markdown("""
 <style>
-    .main {
-        background-color: #0e1117;
-    }
-    [data-testid="stMetric"] {
-        background-color: #171d27;
-        padding: 15px;
-        border: 1px solid #263245;
-        border-radius: 12px;
-    }
-    div[data-testid="stMetricLabel"] {
-        color: #aab8c9;
-    }
-    div[data-testid="stMetricValue"] {
-        color: #f3f6fa;
-    }
-    .status-normal {
-        background-color: #123a2a;
-        color: #7dffb2;
-        padding: 12px;
-        border-radius: 10px;
-        font-weight: bold;
-    }
-    .status-warning {
-        background-color: #493517;
-        color: #ffd166;
-        padding: 12px;
-        border-radius: 10px;
-        font-weight: bold;
-    }
-    .status-critical {
-        background-color: #4a2025;
-        color: #ff7777;
-        padding: 12px;
-        border-radius: 10px;
-        font-weight: bold;
-    }
-    .small-note {
-        color: #9ca8b8;
-        font-size: 13px;
-    }
+
+/* Main application background */
+.stApp {
+    background-color: #FFFFFF;
+    color: #1E293B;
+}
+
+/* Main text */
+html, body, [class*="css"] {
+    color: #1E293B;
+}
+
+/* Headings */
+h1, h2, h3, h4, h5, h6 {
+    color: #0F172A !important;
+}
+
+/* Paragraphs and labels */
+p, label, span {
+    color: #334155;
+}
+
+/* Sidebar */
+[data-testid="stSidebar"] {
+    background-color: #F1F5F9;
+}
+
+/* Metric cards */
+[data-testid="stMetric"] {
+    background-color: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    padding: 12px;
+    border-radius: 10px;
+}
+
+/* Input fields */
+.stTextInput input,
+.stNumberInput input,
+.stSelectbox div[data-baseweb="select"] {
+    background-color: #FFFFFF;
+    color: #0F172A;
+    border-color: #94A3B8;
+}
+
+/* Buttons */
+.stButton button {
+    background-color: #2563EB;
+    color: #FFFFFF;
+    border-radius: 8px;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
