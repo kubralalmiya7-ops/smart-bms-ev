@@ -27,61 +27,175 @@ st.set_page_config(
 )
 
 # ==============================================================
-# 2. CUSTOM DESIGN
+# 2. THEME SELECTION & RESPONSIVE DESIGN
 # ==============================================================
-st.markdown("""
+
+# Keep the theme selection independent of the BMS simulation state.
+theme = st.sidebar.radio(
+    "Appearance",
+    ["Light", "Dark"],
+    key="bms_theme",
+    horizontal=True,
+    help="Choose a readable light or dark dashboard appearance."
+)
+
+if theme == "Light":
+    APP_BG = "#FFFFFF"
+    SIDEBAR_BG = "#F1F5F9"
+    CARD_BG = "#FFFFFF"
+    TEXT_PRIMARY = "#0F172A"
+    TEXT_SECONDARY = "#334155"
+    BORDER_COLOR = "#CBD5E1"
+    INPUT_BG = "#FFFFFF"
+    PLOTLY_TEMPLATE = "plotly_white"
+else:
+    APP_BG = "#0E1117"
+    SIDEBAR_BG = "#161B22"
+    CARD_BG = "#161B22"
+    TEXT_PRIMARY = "#F8FAFC"
+    TEXT_SECONDARY = "#CBD5E1"
+    BORDER_COLOR = "#374151"
+    INPUT_BG = "#1F2937"
+    PLOTLY_TEMPLATE = "plotly_dark"
+
+st.markdown(f"""
 <style>
+:root {{
+    color-scheme: {"light" if theme == "Light" else "dark"};
+}}
 
-/* Main application background */
-.stApp {
-    background-color: #FFFFFF;
-    color: #1E293B;
-}
+.stApp,
+[data-testid="stAppViewContainer"],
+[data-testid="stMain"] {{
+    background-color: {APP_BG} !important;
+    color: {TEXT_PRIMARY} !important;
+}}
 
-/* Main text */
-html, body, [class*="css"] {
-    color: #1E293B;
-}
+[data-testid="stHeader"] {{
+    background-color: {APP_BG} !important;
+}}
 
-/* Headings */
-h1, h2, h3, h4, h5, h6 {
-    color: #0F172A !important;
-}
+[data-testid="stSidebar"],
+[data-testid="stSidebar"] > div:first-child {{
+    background-color: {SIDEBAR_BG} !important;
+}}
 
-/* Paragraphs and labels */
-p, label, span {
-    color: #334155;
-}
+[data-testid="stSidebar"] *,
+[data-testid="stMain"] h1,
+[data-testid="stMain"] h2,
+[data-testid="stMain"] h3,
+[data-testid="stMain"] h4,
+[data-testid="stMain"] h5,
+[data-testid="stMain"] h6 {{
+    color: {TEXT_PRIMARY};
+}}
 
-/* Sidebar */
-[data-testid="stSidebar"] {
-    background-color: #F1F5F9;
-}
+[data-testid="stMain"] p,
+[data-testid="stMain"] li,
+[data-testid="stMain"] label,
+[data-testid="stMain"] .stMarkdown,
+[data-testid="stMain"] [data-testid="stCaptionContainer"],
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] label,
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {{
+    color: {TEXT_SECONDARY};
+}}
 
 /* Metric cards */
-[data-testid="stMetric"] {
-    background-color: #FFFFFF;
-    border: 1px solid #CBD5E1;
+[data-testid="stMetric"] {{
+    background-color: {CARD_BG};
+    border: 1px solid {BORDER_COLOR};
     padding: 12px;
     border-radius: 10px;
-}
+}}
+[data-testid="stMetricLabel"],
+[data-testid="stMetricLabel"] *,
+[data-testid="stMetricValue"],
+[data-testid="stMetricValue"] *,
+[data-testid="stMetricDelta"] {{
+    color: {TEXT_PRIMARY} !important;
+}}
 
-/* Input fields */
+/* Text, number, date, and multi-line inputs */
 .stTextInput input,
 .stNumberInput input,
-.stSelectbox div[data-baseweb="select"] {
-    background-color: #FFFFFF;
-    color: #0F172A;
-    border-color: #94A3B8;
-}
+.stDateInput input,
+.stTextArea textarea,
+[data-baseweb="select"] > div,
+[data-baseweb="input"] > div {{
+    background-color: {INPUT_BG} !important;
+    color: {TEXT_PRIMARY} !important;
+    border-color: {BORDER_COLOR} !important;
+}}
+[data-baseweb="select"] *,
+[data-baseweb="input"] *,
+.stTextInput input::placeholder,
+.stNumberInput input::placeholder,
+.stTextArea textarea::placeholder {{
+    color: {TEXT_PRIMARY} !important;
+}}
 
 /* Buttons */
-.stButton button {
-    background-color: #2563EB;
-    color: #FFFFFF;
+.stButton button,
+.stDownloadButton button {{
     border-radius: 8px;
-}
+    border: 1px solid {BORDER_COLOR};
+}}
+.stButton button p,
+.stDownloadButton button p {{
+    color: inherit !important;
+}}
 
+/* Tables and dataframes */
+[data-testid="stDataFrame"],
+[data-testid="stTable"] {{
+    background-color: {CARD_BG} !important;
+    color: {TEXT_PRIMARY} !important;
+}}
+[data-testid="stDataFrame"] *,
+[data-testid="stTable"] * {{
+    color: {TEXT_PRIMARY};
+}}
+
+/* Tabs, expanders, and bordered containers */
+[data-testid="stTabs"] button,
+[data-testid="stExpander"],
+[data-testid="stVerticalBlockBorderWrapper"] {{
+    border-color: {BORDER_COLOR};
+}}
+[data-testid="stExpander"] {{
+    background-color: {CARD_BG};
+}}
+
+/* Status banners */
+.status-normal,
+.status-warning,
+.status-critical {{
+    padding: 14px 16px;
+    border-radius: 9px;
+    font-weight: 700;
+    border: 1px solid {BORDER_COLOR};
+}}
+.status-normal {{
+    background-color: {"#DCFCE7" if theme == "Light" else "#123524"};
+    color: {"#166534" if theme == "Light" else "#86EFAC"} !important;
+}}
+.status-warning {{
+    background-color: {"#FEF3C7" if theme == "Light" else "#422006"};
+    color: {"#92400E" if theme == "Light" else "#FCD34D"} !important;
+}}
+.status-critical {{
+    background-color: {"#FEE2E2" if theme == "Light" else "#450A0A"};
+    color: {"#991B1B" if theme == "Light" else "#FCA5A5"} !important;
+}}
+
+/* Links and separators */
+a {{
+    color: {"#1D4ED8" if theme == "Light" else "#93C5FD"} !important;
+}}
+hr {{
+    border-color: {BORDER_COLOR} !important;
+}}
 </style>
 """, unsafe_allow_html=True)
 
@@ -768,11 +882,17 @@ def manual_simulation_step():
 
 def reset_system():
 
-    keys_to_delete = list(st.session_state.keys())
+    # Reset simulation values without changing the selected dashboard theme.
+    selected_theme = st.session_state.get("bms_theme", "Light")
+    keys_to_delete = [
+        key for key in list(st.session_state.keys())
+        if key != "bms_theme"
+    ]
 
     for key in keys_to_delete:
         del st.session_state[key]
 
+    st.session_state["bms_theme"] = selected_theme
     initialize_state()
 
 # ==============================================================
@@ -1153,7 +1273,7 @@ def make_gauge(title, value, minimum, maximum, unit, thresholds=None):
     fig.update_layout(
         height=250,
         margin=dict(l=20, r=20, t=50, b=15),
-        template="plotly_dark"
+        template=PLOTLY_TEMPLATE
     )
 
     return fig
@@ -1226,7 +1346,7 @@ capacity_fig = go.Figure(
 
 capacity_fig.update_layout(
     title="Battery Capacity Distribution",
-    template="plotly_dark",
+    template=PLOTLY_TEMPLATE,
     height=320
 )
 
@@ -1313,7 +1433,7 @@ if st.session_state.thermal_history:
         title="Thermal History",
         xaxis_title="Simulation Time (s)",
         yaxis_title="Temperature (°C)",
-        template="plotly_dark"
+        template=PLOTLY_TEMPLATE
     )
 
     st.plotly_chart(fig_thermal, use_container_width=True)
@@ -1451,7 +1571,7 @@ cell_fig.add_hline(
 )
 
 cell_fig.update_layout(
-    template="plotly_dark",
+    template=PLOTLY_TEMPLATE,
     xaxis_title="Cell Group",
     yaxis_title="Voltage (V)",
     height=420
@@ -1639,7 +1759,7 @@ if st.session_state.performance_history:
         ))
 
         fig.update_layout(
-            template="plotly_dark",
+            template=PLOTLY_TEMPLATE,
             xaxis_title="Time (s)",
             yaxis_title="Voltage (V)"
         )
@@ -1665,7 +1785,7 @@ if st.session_state.performance_history:
         ))
 
         fig.update_layout(
-            template="plotly_dark",
+            template=PLOTLY_TEMPLATE,
             xaxis_title="Time (s)",
             yaxis_title="Current (A)"
         )
@@ -1684,7 +1804,7 @@ if st.session_state.performance_history:
         ))
 
         fig.update_layout(
-            template="plotly_dark",
+            template=PLOTLY_TEMPLATE,
             xaxis_title="Time (s)",
             yaxis_title="Temperature (°C)"
         )
@@ -1703,7 +1823,7 @@ if st.session_state.performance_history:
         ))
 
         fig.update_layout(
-            template="plotly_dark",
+            template=PLOTLY_TEMPLATE,
             xaxis_title="Time (s)",
             yaxis_title="Power (W)"
         )
@@ -1722,7 +1842,7 @@ if st.session_state.performance_history:
         ))
 
         fig.update_layout(
-            template="plotly_dark",
+            template=PLOTLY_TEMPLATE,
             xaxis_title="Time (s)",
             yaxis_title="SoC (%)"
         )
