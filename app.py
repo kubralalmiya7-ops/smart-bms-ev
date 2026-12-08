@@ -27,61 +27,53 @@ st.set_page_config(
 )
 
 # ==============================================================
-# 2. CUSTOM DESIGN
+# 2. APPEARANCE: LIGHT / DARK MODE
 # ==============================================================
-st.markdown("""
+
+if "bms_theme" not in st.session_state:
+    st.session_state.bms_theme = "Light"
+
+with st.sidebar:
+    st.markdown("### 🎨 Appearance")
+    st.selectbox(
+        "Dashboard theme",
+        options=["Light", "Dark"],
+        key="bms_theme",
+        help="Switch the dashboard between light and dark appearance."
+    )
+
+IS_DARK = st.session_state.bms_theme == "Dark"
+PLOTLY_TEMPLATE = "plotly_dark" if IS_DARK else "plotly_white"
+
+if IS_DARK:
+    APP_BG, MAIN_TEXT, HEADING = "#0E1117", "#E5E7EB", "#F8FAFC"
+    MUTED_TEXT, SIDEBAR_BG, CARD_BG = "#CBD5E1", "#161B22", "#1F2937"
+    BORDER, INPUT_BG, BUTTON_BG = "#475569", "#111827", "#2563EB"
+else:
+    APP_BG, MAIN_TEXT, HEADING = "#FFFFFF", "#1E293B", "#0F172A"
+    MUTED_TEXT, SIDEBAR_BG, CARD_BG = "#334155", "#F1F5F9", "#FFFFFF"
+    BORDER, INPUT_BG, BUTTON_BG = "#CBD5E1", "#FFFFFF", "#2563EB"
+
+# ==============================================================
+# 3. CUSTOM DESIGN
+# ==============================================================
+
+st.markdown(f"""
 <style>
-
-/* Main application background */
-.stApp {
-    background-color: #FFFFFF;
-    color: #1E293B;
-}
-
-/* Main text */
-html, body, [class*="css"] {
-    color: #1E293B;
-}
-
-/* Headings */
-h1, h2, h3, h4, h5, h6 {
-    color: #0F172A !important;
-}
-
-/* Paragraphs and labels */
-p, label, span {
-    color: #334155;
-}
-
-/* Sidebar */
-[data-testid="stSidebar"] {
-    background-color: #F1F5F9;
-}
-
-/* Metric cards */
-[data-testid="stMetric"] {
-    background-color: #FFFFFF;
-    border: 1px solid #CBD5E1;
-    padding: 12px;
-    border-radius: 10px;
-}
-
-/* Input fields */
-.stTextInput input,
-.stNumberInput input,
-.stSelectbox div[data-baseweb="select"] {
-    background-color: #FFFFFF;
-    color: #0F172A;
-    border-color: #94A3B8;
-}
-
-/* Buttons */
-.stButton button {
-    background-color: #2563EB;
-    color: #FFFFFF;
-    border-radius: 8px;
-}
-
+.stApp {{ background-color: {APP_BG}; color: {MAIN_TEXT}; }}
+html, body, [class*="css"] {{ color: {MAIN_TEXT}; }}
+h1, h2, h3, h4, h5, h6 {{ color: {HEADING} !important; }}
+p, label, span, .stMarkdown {{ color: {MUTED_TEXT}; }}
+[data-testid="stSidebar"] {{ background-color: {SIDEBAR_BG}; }}
+[data-testid="stMetric"] {{
+    background-color: {CARD_BG}; border: 1px solid {BORDER};
+    padding: 12px; border-radius: 10px;
+}}
+.stTextInput input, .stNumberInput input,
+.stSelectbox div[data-baseweb="select"], .stTextArea textarea {{
+    background-color: {INPUT_BG}; color: {MAIN_TEXT}; border-color: {BORDER};
+}}
+.stButton button {{ background-color: {BUTTON_BG}; color: #FFFFFF; border-radius: 8px; }}
 </style>
 """, unsafe_allow_html=True)
 
@@ -1167,7 +1159,7 @@ def make_gauge(title, value, minimum, maximum, unit, thresholds=None):
     fig.update_layout(
         height=250,
         margin=dict(l=20, r=20, t=50, b=15),
-        template="plotly_dark"
+        template=PLOTLY_TEMPLATE
     )
 
     return fig
@@ -1240,7 +1232,7 @@ capacity_fig = go.Figure(
 
 capacity_fig.update_layout(
     title="Battery Capacity Distribution",
-    template="plotly_dark",
+    template=PLOTLY_TEMPLATE,
     height=320
 )
 
@@ -1327,7 +1319,7 @@ if st.session_state.thermal_history:
         title="Thermal History",
         xaxis_title="Simulation Time (s)",
         yaxis_title="Temperature (°C)",
-        template="plotly_dark"
+        template=PLOTLY_TEMPLATE
     )
 
     st.plotly_chart(fig_thermal, use_container_width=True)
@@ -1465,7 +1457,7 @@ cell_fig.add_hline(
 )
 
 cell_fig.update_layout(
-    template="plotly_dark",
+    template=PLOTLY_TEMPLATE,
     xaxis_title="Cell Group",
     yaxis_title="Voltage (V)",
     height=420
@@ -1653,7 +1645,7 @@ if st.session_state.performance_history:
         ))
 
         fig.update_layout(
-            template="plotly_dark",
+            template=PLOTLY_TEMPLATE,
             xaxis_title="Time (s)",
             yaxis_title="Voltage (V)"
         )
@@ -1679,7 +1671,7 @@ if st.session_state.performance_history:
         ))
 
         fig.update_layout(
-            template="plotly_dark",
+            template=PLOTLY_TEMPLATE,
             xaxis_title="Time (s)",
             yaxis_title="Current (A)"
         )
@@ -1698,7 +1690,7 @@ if st.session_state.performance_history:
         ))
 
         fig.update_layout(
-            template="plotly_dark",
+            template=PLOTLY_TEMPLATE,
             xaxis_title="Time (s)",
             yaxis_title="Temperature (°C)"
         )
@@ -1717,7 +1709,7 @@ if st.session_state.performance_history:
         ))
 
         fig.update_layout(
-            template="plotly_dark",
+            template=PLOTLY_TEMPLATE,
             xaxis_title="Time (s)",
             yaxis_title="Power (W)"
         )
@@ -1736,7 +1728,7 @@ if st.session_state.performance_history:
         ))
 
         fig.update_layout(
-            template="plotly_dark",
+            template=PLOTLY_TEMPLATE,
             xaxis_title="Time (s)",
             yaxis_title="SoC (%)"
         )
