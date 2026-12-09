@@ -50,9 +50,10 @@ if IS_DARK:
     MUTED_TEXT, SIDEBAR_BG, CARD_BG = "#CBD5E1", "#161B22", "#1F2937"
     BORDER, INPUT_BG, BUTTON_BG = "#475569", "#111827", "#2563EB"
 else:
-    APP_BG, MAIN_TEXT, HEADING = "#FFFFFF", "#1E293B", "#0F172A"
-    MUTED_TEXT, SIDEBAR_BG, CARD_BG = "#334155", "#F1F5F9", "#FFFFFF"
-    BORDER, INPUT_BG, BUTTON_BG = "#CBD5E1", "#FFFFFF", "#2563EB"
+    # Higher-contrast light palette: avoid an all-white, washed-out dashboard.
+    APP_BG, MAIN_TEXT, HEADING = "#EEF2F7", "#172033", "#0B1220"
+    MUTED_TEXT, SIDEBAR_BG, CARD_BG = "#334155", "#E2E8F0", "#FFFFFF"
+    BORDER, INPUT_BG, BUTTON_BG = "#94A3B8", "#FFFFFF", "#1D4ED8"
 
 # ==============================================================
 # 3. CUSTOM DESIGN
@@ -63,20 +64,23 @@ st.markdown(f"""
 /* Theme variables are scoped to the app; avoid global span/label rules that
    can wash out Streamlit widgets, buttons, menus, and tab labels. */
 .stApp {{ background-color: {APP_BG}; color: {MAIN_TEXT}; }}
+[data-testid="stMain"] {{ background-color: {APP_BG}; }}
 .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5, .stApp h6 {{ color: {HEADING} !important; }}
 .stApp p, .stApp [data-testid="stMarkdownContainer"] {{ color: {MAIN_TEXT}; }}
 .stApp small, .stApp [data-testid="stCaptionContainer"] {{ color: {MUTED_TEXT} !important; }}
-[data-testid="stSidebar"] {{ background-color: {SIDEBAR_BG}; }}
+[data-testid="stSidebar"] {{ background-color: {SIDEBAR_BG}; border-right: 1px solid {BORDER}; }}
 [data-testid="stMetric"] {{
     background-color: {CARD_BG}; border: 1px solid {BORDER};
-    padding: 12px; border-radius: 10px;
+    padding: 14px; border-radius: 10px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
 }}
+[data-testid="stMetricLabel"], [data-testid="stMetricLabel"] p {{ color: {MUTED_TEXT} !important; }}
+[data-testid="stMetricValue"] {{ color: {HEADING} !important; }}
 .stTextInput input, .stNumberInput input, .stTextArea textarea {{
     background-color: {INPUT_BG} !important; color: {MAIN_TEXT} !important;
-    border-color: {BORDER} !important;
+    border: 1px solid {BORDER} !important;
 }}
-.stSelectbox [data-baseweb="select"] {{ background-color: {INPUT_BG}; }}
-.stButton button {{ background-color: {BUTTON_BG}; color: #FFFFFF !important; border-radius: 8px; }}
+.stSelectbox [data-baseweb="select"] > div {{ background-color: {INPUT_BG}; border-color: {BORDER}; }}
+.stButton button {{ background-color: {BUTTON_BG}; color: #FFFFFF !important; border: 1px solid {BUTTON_BG}; border-radius: 8px; }}
 .stButton button p, .stButton button span {{ color: #FFFFFF !important; }}
 [data-testid="stTabs"] button {{ color: {MAIN_TEXT} !important; }}
 [data-testid="stDataFrame"], [data-testid="stTable"] {{ color: {MAIN_TEXT}; }}
