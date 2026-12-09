@@ -393,9 +393,9 @@ def publish_to_wokwi(voltage, current, temperature, protection_state):
                 f"MQTT publish could not be queued (code {info.rc})."
             )
 
-        info.wait_for_publish(timeout=10)
+        info.wait_for_publish(timeout=4)
         if not info.is_published():
-            raise TimeoutError("MQTT publish timed out before completion.")
+            raise TimeoutError("MQTT publish timed out after 4 seconds.")
 
         return payload
 
@@ -996,9 +996,10 @@ w3.metric("Temperature to send", f"{wokwi_temperature:.1f} °C")
 st.caption(f"Value source: {source_label}")
 st.caption(f"Combined protection state sent to ESP32: **{get_system_state()}**")
 
-# Publish when values change, on a periodic heartbeat, or when the user
-# explicitly requests a resend. The heartbeat helps after a Wokwi restart.
-# Publish the combined pack + cell state, not only the three analogue values.
+# Publish only after an explicit user action. Streamlit reruns this script
+# during simulation refreshes; publishing on every rerun/value change would
+# repeatedly create MQTT connections and could delay the entire dashboard.
+# The combined state includes both pack-level and cell-level protection.
 wokwi_protection_state = get_system_state()
 wokwi_payload = (
     f"{wokwi_voltage:.1f},"
@@ -1008,11 +1009,8 @@ wokwi_payload = (
 )
 
 send_now = st.button("📡 Send / Resend values to Wokwi", key="send_wokwi_now")
-last_publish_time = float(st.session_state.get("last_wokwi_publish_time", 0.0))
-heartbeat_due = (time.monotonic() - last_publish_time) >= 10.0
-payload_changed = wokwi_payload != st.session_state.get("last_wokwi_payload")
 
-if send_now or payload_changed or heartbeat_due:
+if send_now:
     try:
         sent_payload = publish_to_wokwi(
             wokwi_voltage,
@@ -1027,11 +1025,14 @@ if send_now or payload_changed or heartbeat_due:
             "Check the Wokwi Serial Monitor for the received message."
         )
     except Exception as exc:
-        st.error(f"Could not send values to Wokwi: {exc}")
+        st.error(
+            f"Could not send values to Wokwi: {exc}. "
+            "The dashboard remains available; check the broker and try again."
+        )
 else:
     st.caption(
-        "MQTT connection is ready. Values are resent automatically every "
-        "10 seconds and whenever the battery readings change."
+        "Dashboard refreshes do not open MQTT connections. Click "
+        "'Send / Resend values to Wokwi' to transmit the latest readings."
     )
 
 st.divider()
