@@ -60,20 +60,33 @@ else:
 
 st.markdown(f"""
 <style>
+/* Theme variables are scoped to the app; avoid global span/label rules that
+   can wash out Streamlit widgets, buttons, menus, and tab labels. */
 .stApp {{ background-color: {APP_BG}; color: {MAIN_TEXT}; }}
-html, body, [class*="css"] {{ color: {MAIN_TEXT}; }}
-h1, h2, h3, h4, h5, h6 {{ color: {HEADING} !important; }}
-p, label, span, .stMarkdown {{ color: {MUTED_TEXT}; }}
+.stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5, .stApp h6 {{ color: {HEADING} !important; }}
+.stApp p, .stApp [data-testid="stMarkdownContainer"] {{ color: {MAIN_TEXT}; }}
+.stApp small, .stApp [data-testid="stCaptionContainer"] {{ color: {MUTED_TEXT} !important; }}
 [data-testid="stSidebar"] {{ background-color: {SIDEBAR_BG}; }}
 [data-testid="stMetric"] {{
     background-color: {CARD_BG}; border: 1px solid {BORDER};
     padding: 12px; border-radius: 10px;
 }}
-.stTextInput input, .stNumberInput input,
-.stSelectbox div[data-baseweb="select"], .stTextArea textarea {{
-    background-color: {INPUT_BG}; color: {MAIN_TEXT}; border-color: {BORDER};
+.stTextInput input, .stNumberInput input, .stTextArea textarea {{
+    background-color: {INPUT_BG} !important; color: {MAIN_TEXT} !important;
+    border-color: {BORDER} !important;
 }}
-.stButton button {{ background-color: {BUTTON_BG}; color: #FFFFFF; border-radius: 8px; }}
+.stSelectbox [data-baseweb="select"] {{ background-color: {INPUT_BG}; }}
+.stButton button {{ background-color: {BUTTON_BG}; color: #FFFFFF !important; border-radius: 8px; }}
+.stButton button p, .stButton button span {{ color: #FFFFFF !important; }}
+[data-testid="stTabs"] button {{ color: {MAIN_TEXT} !important; }}
+[data-testid="stDataFrame"], [data-testid="stTable"] {{ color: {MAIN_TEXT}; }}
+.status-normal, .status-warning, .status-critical {{
+    padding: 12px 16px; border-radius: 10px; font-weight: 700;
+    margin: 8px 0; border: 1px solid {BORDER};
+}}
+.status-normal {{ background: #DCFCE7; color: #166534 !important; }}
+.status-warning {{ background: #FEF3C7; color: #92400E !important; }}
+.status-critical {{ background: #FEE2E2; color: #991B1B !important; }}
 </style>
 """, unsafe_allow_html=True)
 
@@ -1027,6 +1040,20 @@ cell_state = get_cell_state()
 system_state = get_system_state()
 protection_action = get_protection_action()
 
+# Wokwi demonstration timing: show the supply-cut-down notification after
+# the ESP32's 2-second critical buzzer/disconnection sequence has elapsed.
+# This is a dashboard-side indication based on the simulated CRITICAL state;
+# it is not an acknowledgement received from the physical relay.
+if system_state == "CRITICAL":
+    if "critical_popup_started_at" not in st.session_state:
+        st.session_state.critical_popup_started_at = time.monotonic()
+    critical_elapsed = time.monotonic() - st.session_state.critical_popup_started_at
+    if critical_elapsed < 2.0:
+        st_autorefresh(interval=250, key="critical_popup_refresh")
+else:
+    st.session_state.pop("critical_popup_started_at", None)
+    critical_elapsed = 0.0
+
 if system_state == "NORMAL":
     st.markdown(
         '<div class="status-normal">🟢 SYSTEM NORMAL — '
@@ -1047,6 +1074,18 @@ else:
         'SIMULATED LOAD SHUTDOWN</div>',
         unsafe_allow_html=True
     )
+
+    if critical_elapsed >= 2.0:
+        st.error(
+            "⚠️ WARNING: SUPPLY HAS BEEN CUT DOWN DUE TO CRITICAL BATTERY CONDITION.",
+            icon="🚨"
+        )
+    else:
+        remaining = max(0.0, 2.0 - critical_elapsed)
+        st.warning(
+            f"Critical condition detected. Wokwi buzzer/disconnection sequence in progress — "
+            f"supply cut-down message will appear in approximately {remaining:.1f} seconds."
+        )
 
 st.write("")
 
@@ -1855,7 +1894,7 @@ system_info = {
     "Cell Scenario": st.session_state.cell_scenario,
     "Cell Balancing": "Simulated",
     "Protection": "Warning / Critical / Hysteresis",
-    "Hardware Connection": "Wokwi secure MQTT WebSockets bridge with change-based and 10-second heartbeat publishing",
+    "Hardware Connection": "Wokwi MQTT WebSockets bridge; critical buzzer and simulated relay cut-down after 2 seconds",
     "Data Type": "Simulated"
 }
 
