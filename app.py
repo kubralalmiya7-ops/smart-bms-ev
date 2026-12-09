@@ -338,8 +338,8 @@ def get_system_state():
 # WOKWI MQTT PUBLISHER
 # ==============================================================
 
-MQTT_BROKER = "test.mosquitto.org"
-MQTT_PORT = 8081
+MQTT_BROKER = "broker.connectmq.com"
+MQTT_PORT = 8084
 MQTT_TRANSPORT = "websockets"
 MQTT_PATH = "/mqtt"
 MQTT_TOPIC = "major1/smartbms/control/evbms44"
