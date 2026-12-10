@@ -349,8 +349,9 @@ def publish_to_wokwi(voltage, current, temperature, protection_state):
     """
     Publish one battery sample to the ESP32 using MQTT over secure WebSockets.
 
-    Streamlit uses WSS on port 8081. The ESP32 uses ordinary MQTT/TCP
-    on port 1883. Both use the same broker and topic.
+    Streamlit uses secure WebSockets (WSS) on port 8084 with /mqtt.
+    The ESP32 uses ordinary MQTT/TCP on port 1883. Both use the same
+    broker and topic.
     """
     # Four-field protocol: voltage,current,temperature,combined_state.
     # The combined state includes BOTH pack-level and cell-level protection.
@@ -368,17 +369,23 @@ def publish_to_wokwi(voltage, current, temperature, protection_state):
     # Use a unique ID so this Streamlit client cannot replace another client.
     client_id = f"StreamlitBMS-{uuid.uuid4().hex[:12]}"
 
-    client = mqtt.Client(
-        callback_api_version=mqtt.CallbackAPIVersion.VERSION1,
-        client_id=client_id,
-        transport="websockets"
-    )
+    # Support both Paho MQTT 1.x and 2.x installations.
+    client_options = {
+        "client_id": client_id,
+        "transport": MQTT_TRANSPORT,
+    }
+    if hasattr(mqtt, "CallbackAPIVersion"):
+        client_options["callback_api_version"] = mqtt.CallbackAPIVersion.VERSION1
+
+    client = mqtt.Client(**client_options)
     client.tls_set()
     client.ws_set_options(path=MQTT_PATH)
+    # Keep a stalled broker connection from freezing the Streamlit page.
+    client.socket_timeout = 4
 
     try:
-        # Connect exactly once, then run the network loop while publishing.
-        client.connect(MQTT_BROKER, MQTT_PORT, keepalive=60)
+        # Connect once, then run the network loop while publishing.
+        client.connect(MQTT_BROKER, MQTT_PORT, keepalive=30)
         client.loop_start()
 
         info = client.publish(
@@ -916,7 +923,7 @@ else:
         "Press Advance to record a 10-second simulation step."
     )
 
-    # Refresh periodically so MQTT can resend the latest values if Wokwi reconnects.
+    # Refresh the manual-mode preview; MQTT publishing remains button-controlled.
     st_autorefresh(interval=5000, key="manual_refresh")
 
     # Apply a live, zero-time preview: update readings and protection without
